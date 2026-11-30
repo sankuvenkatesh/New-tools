@@ -1827,12 +1827,10 @@ class PERFECTOVERLAP_PT_panel(bpy.types.Panel):
         layout = self.layout
         props = context.scene.perfect_overlap_props
 
-        layout.label(
-            text="Select the chain bones (not the driver)",
-            icon='BONE_DATA',
-        )
+        layout.label(text="Select the chain bones (not the driver)")
         layout.separator()
 
+        # Section titles keep their icons; everything inside is plain.
         box = layout.box()
         box.label(text="Frame Range", icon='PREVIEW_RANGE')
         row = box.row(align=True)
@@ -1841,29 +1839,28 @@ class PERFECTOVERLAP_PT_panel(bpy.types.Panel):
 
         box = layout.box()
         box.label(text="Solver", icon='PHYSICS')
-        row = box.row(align=True)
-        row.prop(props, "delay")
-        row.prop(props, "recursion")
-        row.prop(props, "strength")
-        box.prop(props, "threshold", icon='FCURVE')
+        col = box.column(align=True)
+        col.prop(props, "delay", slider=True)
+        col.prop(props, "recursion", slider=True)
+        col.prop(props, "strength", slider=True)
+        box.prop(props, "threshold")
 
+        # No icon on a bool prop = a real checkbox.
         box = layout.box()
         box.label(text="Options", icon='OPTIONS')
-        box.prop(props, "animate_translate", icon='EMPTY_ARROWS')
-        box.prop(props, "cycle", icon='FILE_REFRESH')
+        col = box.column()
+        col.prop(props, "animate_translate")
+        col.prop(props, "cycle")
         if props.cycle:
-            box.prop(props, "cycle_preroll", icon='TIME')
-
-        box = layout.box()
-        box.prop(props, "debug", icon='CONSOLE')
+            col.prop(props, "cycle_preroll")
+        col.prop(props, "debug")
 
         layout.separator()
         row = layout.row()
         row.scale_y = 1.6
         row.operator("perfect_overlap.calculate", icon="KEYFRAME_HLT")
-        row = layout.row()
+        row = layout.row(align=True)
         row.operator("perfect_overlap.delete", icon="TRASH")
-        row = layout.row()
         row.operator("perfect_overlap.reset_settings", icon="LOOP_BACK")
 
 
