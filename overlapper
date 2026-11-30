@@ -1,6 +1,6 @@
 bl_info = {
     "name": "Overlapper",
-    "author": "Blender port by Claude - original Maya tool by Dmitrii Kolpakov (2018)",
+    "author": "Venkatesh Sanku",
     "version": (5, 2, 8),
     "blender": (5, 2, 0),
     "location": "View3D > Sidebar (N-panel) > Overlapper",
@@ -3326,22 +3326,9 @@ class OVERLAPPER_PT_panel(
                 context.selected_objects
             )
 
-        if not has_selection:
-
-            layout.label(
-                text="Select 2+ controls.",
-                icon='INFO'
-            )
-
-        col = layout.column(
-            align=True
-        )
-
-        for prop_name, icon_name in (
-            ("softness", 'MOD_SOFT'),
-            ("scale", 'FULLSCREEN_ENTER'),
-        ):
-            row = col.row(
+        # Icon + value row. Used only for the main sliders.
+        def icon_row(parent, prop_name, icon_name):
+            row = parent.row(
                 align=True
             )
             icon_col = row.row(
@@ -3357,6 +3344,28 @@ class OVERLAPPER_PT_panel(
                 prop_name
             )
 
+        if not has_selection:
+
+            layout.label(
+                text="Select 2+ controls.",
+                icon='INFO'
+            )
+
+        # --------------------------------------------------------------------
+        # Main controls (icons)
+        # --------------------------------------------------------------------
+
+        col = layout.column(
+            align=True
+        )
+
+        icon_row(col, "softness", 'MOD_SOFT')
+        icon_row(col, "scale", 'FULLSCREEN_ENTER')
+
+        # --------------------------------------------------------------------
+        # Wind (icons)
+        # --------------------------------------------------------------------
+
         box = layout.box()
 
         box.prop(
@@ -3368,29 +3377,16 @@ class OVERLAPPER_PT_panel(
 
         if props.use_wind:
 
-            wind_col = box.column(
+            col = box.column(
                 align=True
             )
 
-            for prop_name, icon_name in (
-                ("wind_scale", 'FORCE_TURBULENCE'),
-                ("wind_speed", 'TIME'),
-            ):
-                row = wind_col.row(
-                    align=True
-                )
-                icon_col = row.row(
-                    align=True
-                )
-                icon_col.ui_units_x = 1.1
-                icon_col.label(
-                    text="",
-                    icon=icon_name
-                )
-                row.prop(
-                    props,
-                    prop_name
-                )
+            icon_row(col, "wind_scale", 'FORCE_TURBULENCE')
+            icon_row(col, "wind_speed", 'TIME')
+
+        # --------------------------------------------------------------------
+        # Options (plain checkboxes, no icons)
+        # --------------------------------------------------------------------
 
         box = layout.box()
 
@@ -3420,50 +3416,22 @@ class OVERLAPPER_PT_panel(
 
         if props.show_options:
 
-            for prop_name, icon_name in (
-                ("dont_use_first", 'PINNED'),
-                ("add_translate", 'EMPTY_ARROWS'),
-                ("hierarchy_mode", 'OUTLINER'),
-                ("cycle_mode", 'LOOP_FORWARDS'),
-            ):
-                row = box.row(
-                    align=True
-                )
-                icon_col = row.row(
-                    align=True
-                )
-                icon_col.ui_units_x = 1.1
-                icon_col.label(
-                    text="",
-                    icon=icon_name
-                )
-                row.prop(
-                    props,
-                    prop_name
-                )
+            col = box.column()
 
-            box.separator()
+            col.prop(props, "dont_use_first")
+            col.prop(props, "add_translate")
+            col.prop(props, "hierarchy_mode")
+            col.prop(props, "cycle_mode")
 
-            for prop_name, icon_name in (
-                ("bake_new_layer", 'NLA'),
-                ("adaptive_scale", 'DRIVER_DISTANCE'),
-                ("delete_redundant", 'MOD_DECIM'),
-            ):
-                row = box.row(
-                    align=True
-                )
-                icon_col = row.row(
-                    align=True
-                )
-                icon_col.ui_units_x = 1.1
-                icon_col.label(
-                    text="",
-                    icon=icon_name
-                )
-                row.prop(
-                    props,
-                    prop_name
-                )
+            col.separator()
+
+            col.prop(props, "bake_new_layer")
+            col.prop(props, "adaptive_scale")
+            col.prop(props, "delete_redundant")
+
+        # --------------------------------------------------------------------
+        # Actions (icons)
+        # --------------------------------------------------------------------
 
         layout.separator()
 
@@ -3472,6 +3440,7 @@ class OVERLAPPER_PT_panel(
         )
 
         row.enabled = has_selection
+        row.scale_y = 1.5
 
         row.operator(
             "overlapper.run",
